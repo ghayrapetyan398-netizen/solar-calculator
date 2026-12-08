@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Արևի Մարդիկ — Արևային Կայանի Կալկուլյատոր</title>
+<style>
+  :root {
+    --bg: #0f1419;
+    --card: #1a2332;
+    --accent: #C4512C;
+    --accent2: #f0a05a;
+    --text: #f3efe6;
+    --muted: #a0a8b4;
+    --success: #2ecc71;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px;
+  }
+  .container { max-width: 900px; margin: 0 auto; }
+  header {
+    text-align: center;
+    margin-bottom: 30px;
+  }
+  header h1 {
+    font-size: 2.2rem;
+    color: var(--accent2);
+    margin-bottom: 8px;
+  }
+  header p { color: var(--muted); }
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 20px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+  }
+  .form-group { margin-bottom: 20px; }
+  label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: var(--accent2);
+  }
+  input, select {
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: 10px;
+    border: 1px solid #2d3a4d;
+    background: #121820;
+    color: var(--text);
+    font-size: 1rem;
+  }
+  input:focus, select:focus { outline: none; border-color: var(--accent); }
+  .row { display: flex; gap: 15px; flex-wrap: wrap; }
+  .row .form-group { flex: 1; min-width: 200px; }
+  button {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 16px 32px;
+    border-radius: 12px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    width: 100%;
+    transition: 0.2s;
+  }
+  button:hover { background: #d45e35; transform: translateY(-1px); }
+  .result { display: none; }
+  .result.show { display: block; }
+  .result-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin-top: 20px;
+  }
+  .result-item {
+    background: #121820;
+    padding: 18px;
+    border-radius: 12px;
+    text-align: center;
+  }
+  .result-item .value {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--success);
+    margin: 8px 0;
+  }
+  .result-item .label { color: var(--muted); font-size: 0.9rem; }
+  .note {
+    margin-top: 20px;
+    padding: 15px;
+    background: #1e2a3a;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    color: var(--muted);
+    border-left: 4px solid var(--accent);
+  }
+  .contact {
+    text-align: center;
+    margin-top: 30px;
+  }
+  .contact a {
+    color: var(--accent2);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  footer {
+    text-align: center;
+    margin-top: 40px;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>☀️ Արևի Մարդիկ</h1>
+    <p>Արևային կայանի կալկուլյատոր — հաշվիր քո տան կամ բիզնեսի համար</p>
+  </header>
+
+  <div class="card">
+    <div class="row">
+      <div class="form-group">
+        <label>Ամսական հոսանքի վճար (դրամ)</label>
+        <input type="number" id="monthlyBill" placeholder="օր. 25000" min="0">
+      </div>
+      <div class="form-group">
+        <label>Կամ տարեկան սպառում (կՎտժ)</label>
+        <input type="number" id="yearlyKwh" placeholder="եթե գիտես">
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="form-group">
+        <label>Տանիքի տեսակ</label>
+        <select id="roofType">
+          <option value="slope">Լանջային (14%)</option>
+          <option value="flat">Հարթ / կոնստրուկցիա</option>
+          <option value="ground">Գետնին</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Վճարման տեսակ</label>
+        <select id="paymentType">
+          <option value="cash">Կանխիկ (զեղչով)</option>
+          <option value="installment">Ապառիկ</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Հաճախորդի տեսակ</label>
+      <select id="clientType">
+        <option value="b2c">Տուն / Բնակելի (B2C)</option>
+        <option value="b2b">Բիզնես / Արտադրություն (B2B)</option>
+      </select>
+    </div>
+
+    <button onclick="calculate()">Հաշվել</button>
+  </div>
+
+  <div class="card result" id="result">
+    <h2 style="margin-bottom:15px; color:var(--accent2);">Արդյունք</h2>
+    <div class="result-grid">
+      <div class="result-item">
+        <div class="label">Անհրաժեշտ հզորություն</div>
+        <div class="value" id="kw">—</div>
+        <div class="label">կՎտ</div>
+      </div>
+      <div class="result-item">
+        <div class="label">Վահանակների քանակ (650W)</div>
+        <div class="value" id="panels">—</div>
+        <div class="label">հատ</div>
+      </div>
+      <div class="result-item">
+        <div class="label">Կանխիկ գին</div>
+        <div class="value" id="cashPrice">—</div>
+        <div class="label">դրամ</div>
+      </div>
+      <div class="result-item">
+        <div class="label">Ապառիկ գին</div>
+        <div class="value" id="instPrice">—</div>
+        <div class="label">դրամ</div>
+      </div>
+    </div>
+
+    <div class="note">
+      <strong>Նշում:</strong> Սա մոտավոր հաշվարկ է ըստ ստանդարտ գնացուցակի։ Վերջնական գինը կախված է տեղանքից, տանիքի վիճակից և ճշգրիտ չափագրումից։ Անվճար չափագրում և խորհրդատվության համար զանգահարեք կամ գրեք։
+    </div>
+  </div>
+
+  <div class="contact">
+    <p>Անվճար հաշվարկ և չափագրում</p>
+    <p style="margin-top:10px; font-size:1.3rem;">
+      <a href="tel:+37498131311">📞 +374 98 13 13 11</a>
+    </p>
+  </div>
+
+  <footer>
+    © Արևի Մարդիկ — Արևային կայաններ Հայաստանում
+  </footer>
+</div>
+
+<script>
+function calculate() {
+  const bill = parseFloat(document.getElementById('monthlyBill').value) || 0;
+  const yearlyInput = parseFloat(document.getElementById('yearlyKwh').value) || 0;
+  const roof = document.getElementById('roofType').value;
+  const payment = document.getElementById('paymentType').value;
+  const client = document.getElementById('clientType').value;
+
+  let yearlyKwh = yearlyInput;
+  if (bill > 0 && yearlyKwh === 0) {
+    yearlyKwh = (bill / 52) * 12;
+  }
+
+  if (yearlyKwh <= 0) {
+    alert('Խնդրում ենք մուտքագրել ամսական վճար կամ տարեկան սպառում');
+    return;
+  }
+
+  const productionPerKw = 1450;
+  let neededKw = yearlyKwh / productionPerKw;
+  neededKw = Math.max(3, Math.round(neededKw * 10) / 10);
+
+  let pricePerKw = 240000;
+  if (neededKw < 5) pricePerKw = 280000;
+  else if (neededKw < 8) pricePerKw = 250000;
+  else if (neededKw < 12) pricePerKw = 230000;
+  else if (neededKw < 20) pricePerKw = 215000;
+  else if (neededKw < 50) pricePerKw = 200000;
+  else pricePerKw = 190000;
+
+  if (client === 'b2b') pricePerKw *= 0.95;
+
+  if (roof === 'flat') pricePerKw *= 1.08;
+  if (roof === 'ground') pricePerKw *= 1.05;
+
+  let cashPrice = Math.round(neededKw * pricePerKw);
+  let instPrice = Math.round(cashPrice * 1.12);
+
+  const panels = Math.ceil((neededKw * 1000) / 650);
+
+  document.getElementById('kw').textContent = neededKw.toFixed(1);
+  document.getElementById('panels').textContent = panels;
+  document.getElementById('cashPrice').textContent = cashPrice.toLocaleString();
+  document.getElementById('instPrice').textContent = instPrice.toLocaleString();
+
+  document.getElementById('result').classList.add('show');
+  document.getElementById('result').scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
